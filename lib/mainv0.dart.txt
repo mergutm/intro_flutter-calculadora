@@ -1,0 +1,141 @@
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(const CalculatorApp());
+}
+
+class CalculatorApp extends StatelessWidget {
+  const CalculatorApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: CalculatorScreen(),
+    );
+  }
+}
+
+class CalculatorScreen extends StatefulWidget {
+  const CalculatorScreen({super.key});
+
+  @override
+  State<CalculatorScreen> createState() => _CalculatorScreenState();
+}
+
+class _CalculatorScreenState extends State<CalculatorScreen> {
+  String display = '';
+  double? firstNumber;
+  String? operator;
+
+  void onButtonPressed(String value) {
+    setState(() {
+      if (value == 'C') {
+        display = '';
+        firstNumber = null;
+        operator = null;
+      } 
+      else if (value == '+' || value == '-' || value == '×') {
+        firstNumber = double.parse(display);
+        operator = value;
+        display = '';
+      } 
+      else if (value == '=') {
+        double secondNumber = double.parse(display);
+        double result = 0;
+
+        switch (operator) {
+          case '+':
+            result = firstNumber! + secondNumber;
+            break;
+          case '-':
+            result = firstNumber! - secondNumber;
+            break;
+          case '×':
+            result = firstNumber! * secondNumber;
+            break;
+        }
+
+        display = result.toString();
+      } 
+      else {
+        display += value;
+      }
+    });
+  }
+
+  Widget buildButton(String text) {
+    return ElevatedButton(
+      onPressed: () => onButtonPressed(text),
+      style: ElevatedButton.styleFrom(
+        backgroundColor: Colors.grey[800],
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+      ),
+      child: Text(
+        text,
+        style: const TextStyle(fontSize: 24),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.black,
+      body: Column(
+        children: [
+
+          // DISPLAY /pantalla
+          Expanded(
+            flex: 2,
+            child: Container(
+              padding: const EdgeInsets.all(16),
+              alignment: Alignment.bottomRight,
+              child: Text(
+                display.isEmpty ? '0' : display,
+                style: const TextStyle(
+                  fontSize: 48,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ),
+
+          // BOTONES para las acciones de la calculadora
+          Expanded(
+            flex: 5,
+            child: GridView.count(
+              crossAxisCount: 4,
+              padding: const EdgeInsets.all(8),
+              mainAxisSpacing: 8,
+              crossAxisSpacing: 8,
+              children: [
+                buildButton('7'),
+                buildButton('8'),
+                buildButton('9'),
+                buildButton('+'),
+
+                buildButton('4'),
+                buildButton('5'),
+                buildButton('6'),
+                buildButton('-'),
+
+                buildButton('1'),
+                buildButton('2'),
+                buildButton('3'),
+                buildButton('*'),
+
+                buildButton('C'),
+                buildButton('0'),
+                buildButton('='),
+                const SizedBox(), // espacio vacío
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
